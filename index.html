@@ -19,7 +19,8 @@
   <link rel="stylesheet" href="magazine.css">
   <link rel="stylesheet" href="assets/motion/motion.css">
   <script>document.documentElement.classList.add('m-enter','mo-js');setTimeout(()=>document.documentElement.classList.add('m-enter-done','mo-safe'),2200)</script>
-  <script src="album-data.js" defer></script>
+  <script src="album-featured.js" defer></script>
+  <script src="playback.js" defer></script>
   <script src="magazine.js" defer></script>
   <script type="module" src="assets/motion/motion.js"></script>
   <script type="module" src="assets/moments/moments.js"></script>
@@ -42,7 +43,8 @@
   <main id="main" tabindex="-1">
     <section class="hero" data-enter aria-labelledby="main-title">
       <picture class="hero-photo hero__visual" data-visual>
-        <source media="(max-width: 640px)" srcset="assets/media/photos/p122.webp">
+        <source media="(max-width: 700px)" type="image/avif" srcset="assets/media/covers/phone-480.avif 480w, assets/media/covers/phone-780.avif 780w" sizes="100vw">
+        <source type="image/avif" srcset="assets/media/covers/wide.avif">
         <img src="assets/media/photos/p122.webp" alt="صورة جماعية في شاهداغ أمام الأشجار المغطاة بالثلج" width="1280" height="720" fetchpriority="high" decoding="async">
       </picture>
       <div class="wrap hero-copy">
@@ -63,7 +65,9 @@
         </div>
         <div class="photo-frame film-frame" data-moment="picture-develops" data-moment-opts='{"look":"film"}'>
           <picture>
+            <source media="(max-width: 700px)" type="image/avif" srcset="assets/media/covers/film-poster-small.avif" width="840" height="840">
             <source media="(max-width: 700px)" srcset="assets/media/film-poster-small.webp" width="960" height="960">
+            <source type="image/avif" srcset="assets/media/covers/film-poster.avif">
             <img src="assets/media/film-poster.webp" alt="لقطات من فيلم الرحلة في المدينة والجبال" width="1440" height="810" loading="lazy" decoding="async">
           </picture>
           <a class="film-play" href="assets/media/film.mp4" data-open-film aria-label="شغّل فيلم الرحلة"><span class="play-icon" aria-hidden="true"></span></a>
@@ -179,14 +183,24 @@
           <h2 id="viewer-title">فيلم الرحلة</h2>
           <p id="viewer-details"></p>
         </div>
-        <button class="viewer-icon close-button" id="viewer-close" type="button" aria-label="إغلاق العارض" autofocus><span aria-hidden="true">×</span></button>
+        <div class="viewer-actions">
+          <a id="viewer-original" class="viewer-icon viewer-original" target="_blank" rel="noopener" aria-label="افتح الصورة الأصلية للتكبير" hidden>أصل الصورة</a>
+          <select id="film-quality" class="film-quality" aria-label="جودة الفيلم" hidden>
+            <option value="auto">جودة تلقائية</option>
+            <option value="light">جودة موفّرة</option>
+            <option value="original">الجودة الأصلية</option>
+          </select>
+          <button class="viewer-icon close-button" id="viewer-close" type="button" aria-label="إغلاق العارض" autofocus><span aria-hidden="true">×</span></button>
+        </div>
       </header>
       <div class="viewer-stage" id="viewer-stage">
         <button class="viewer-icon viewer-prev" id="viewer-prev" type="button" aria-label="اللقطة السابقة"><span aria-hidden="true">›</span></button>
         <div class="viewer-visual">
           <img id="viewer-image" alt="" hidden draggable="false">
-          <video id="viewer-video" playsinline preload="metadata" hidden></video>
+          <video id="viewer-video" playsinline preload="none" hidden></video>
+          <p class="viewer-loading" id="viewer-loading" role="status" hidden></p>
           <p class="viewer-error" id="viewer-error" role="alert" hidden>تعذّر تحميل هذه اللقطة.</p>
+          <button id="viewer-retry" class="viewer-icon viewer-retry" type="button" hidden>حاول مجددًا</button>
         </div>
         <button class="viewer-icon viewer-next" id="viewer-next" type="button" aria-label="اللقطة التالية"><span aria-hidden="true">‹</span></button>
       </div>

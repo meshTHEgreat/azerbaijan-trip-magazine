@@ -6,9 +6,10 @@
   const digit = (value) => formatNumber.format(value);
   const dateFormat = new Intl.DateTimeFormat("ar-u-nu-arab", {day: "numeric", month: "long", timeZone: "UTC"});
   const where = {baku: "باكو", shahdag: "شاهداغ", laza: "لازا", other: "الرحلة"};
-  const archive = (window.tripMedia || []).map(([id, place, date, title, width, height, thumb, path, duration, curated]) => ({
+  const readArchive = (rows) => rows.map(([id, place, date, title, width, height, thumb, path, duration, curated]) => ({
     id, place, date, title, width, height, thumb, path, duration, curated
   }));
+  const archive = readArchive(window.tripMedia || []);
   const byId = new Map(archive.map((entry) => [entry.id, entry]));
   const film = {id: "film", title: "فيلم الرحلة", thumb: "film-poster.webp", path: "film.mp4", duration: 186};
   const portraitFilm = matchMedia("(max-width: 700px) and (orientation: portrait)");
@@ -25,12 +26,13 @@
   const highlightRank = new Map(highlights.map((id, index) => [id,index]));
   const selected = archive.filter((m) => m.curated !== null)
     .sort((a,b) => (highlightRank.get(a.id) ?? (99+a.curated)) - (highlightRank.get(b.id) ?? (99+b.curated)));
-  const ordered = archive.slice().sort((a,b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
   const filters = {mode: "selected", place: "all", date: "all", day: "06"};
   const gallery = $("gallery-grid");
   const pageSize = 8;
   let matching = [];
   let shown = 0;
+  let ordered;
+  let loadingArchive = false;
 
   function mediaEl(tag, className) {
     const element = document.createElement(tag);
@@ -47,6 +49,13 @@
   function entryThumb(entry, fullSize) {
     const img = mediaEl("img");
     img.src = mediaRoot + (fullSize && entry.duration === null ? entry.path : entry.thumb);
+    if (!fullSize && entry.duration === null) {
+      const bigWidth = Math.round(Math.min(480, Math.max(entry.width, entry.height)) * entry.width / Math.max(entry.width, entry.height));
+      if (bigWidth > 240) {
+        img.srcset = mediaRoot + "thumbs-small/" + entry.id + ".webp 240w, " + mediaRoot + entry.thumb + " " + bigWidth + "w";
+        img.sizes = "(max-width: 700px) calc((100vw - 44px) / 2), (max-width: 930px) 30vw, 22vw";
+      }
+    }
     img.alt = entry.title;
     img.width = entry.width;
     img.height = entry.height;
@@ -84,19 +93,45 @@
     $("gallery-empty").hidden = matching.length > 0;
     $("gallery-total").textContent = matching.length ? digit(shown) + " من " + digit(matching.length) + " لقطة" : "";
   }
+  function loadArchive() {
+    if (loadingArchive) return;
+    loadingArchive = true;
+    const script = document.createElement("script");
+    script.src = "album-data.js";
+    script.onload = () => {
+      loadingArchive = false;
+      ordered = readArchive(window.tripMedia).sort((a,b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
+      for (const entry of ordered) byId.set(entry.id, entry);
+      if (filters.mode !== "selected") resetGallery();
+    };
+    script.onerror = () => {
+      loadingArchive = false;
+      script.remove();
+      if (filters.mode !== "selected") $("gallery-total").textContent = "تعذّر فتح الألبوم. اختر نوع العرض للمحاولة مجددًا.";
+    };
+    document.head.append(script);
+  }
   function resetGallery() {
-    const group = filters.mode === "selected" ? selected : ordered;
-    matching = group.filter((m) => {
-      const rightMode = filters.mode === "selected" || (m.duration === null ? filters.mode === "photo" : filters.mode === "video");
-      return rightMode && (filters.place === "all" || filters.place === m.place) && (filters.date === "all" || filters.date === m.date);
-    });
-    gallery.replaceChildren();
-    shown = 0;
     for (const button of document.querySelectorAll("[data-mode]")) {
       button.setAttribute("aria-pressed", String(button.dataset.mode === filters.mode));
     }
     $("place-filter").value = filters.place;
     $("date-filter").value = filters.date;
+    gallery.replaceChildren();
+    shown = 0;
+    if (filters.mode !== "selected" && !ordered) {
+      matching = [];
+      $("gallery-more").hidden = true;
+      $("gallery-empty").hidden = true;
+      $("gallery-total").textContent = "جارٍ تجهيز الألبوم…";
+      loadArchive();
+      return;
+    }
+    const group = filters.mode === "selected" ? selected : ordered;
+    matching = group.filter((m) => {
+      const rightMode = filters.mode === "selected" || (m.duration === null ? filters.mode === "photo" : filters.mode === "video");
+      return rightMode && (filters.place === "all" || filters.place === m.place) && (filters.date === "all" || filters.date === m.date);
+    });
     appendGallery();
   }
   function setDay(day) {
@@ -120,6 +155,19 @@
   const video = $("viewer-video");
   const stage = $("viewer-stage");
   const seek = $("player-seek");
+  const quality = $("film-quality");
+  const original = $("viewer-original");
+  const engine = window.tripPlayback;
+  const player = engine.create(video, (message, error = false) => {
+    $("viewer-loading").hidden = !message || error;
+    $("viewer-loading").textContent = error ? "" : message;
+    $("viewer-error").hidden = !error;
+    $("viewer-retry").hidden = !error;
+    if (error) $("viewer-error").textContent = message;
+    setPlaybackLabel();
+  });
+  quality.value = engine.http ? (navigator.connection?.saveData ? "light" : "auto") : "original";
+  quality.options[0].hidden = !engine.http;
   const previous = $("viewer-prev");
   const next = $("viewer-next");
   const chapters = [...document.querySelectorAll("[data-chapter]")];
@@ -127,6 +175,9 @@
   let current = 0;
   let opener = null;
   let pressAt = null;
+  let previewTime = null;
+  let loadingPhoto;
+  let portrait = false;
 
   function open(items, start, control, autoplay) {
     active = items;
@@ -135,11 +186,35 @@
     if (!dialog.open) dialog.showModal();
     drawViewer(autoplay);
   }
-  function clearVideo() {
-    video.pause();
-    video.removeAttribute("src");
-    video.removeAttribute("poster");
-    video.load();
+  function cancelPhotoLoad() {
+    const pending = loadingPhoto;
+    loadingPhoto = undefined;
+    if (pending) pending.removeAttribute("src");
+  }
+  function sourceFor(entry) {
+    if (entry !== film) return {file: mediaRoot + entry.path};
+    const file = mediaRoot + (portrait ? "film-mobile.mp4" : film.path);
+    const stream = mediaRoot + "stream/" + (portrait ? "tall/" : "wide/");
+    if (quality.value === "light") return {file: stream + "light.mp4"};
+    if (quality.value === "original") return {file};
+    return {file, playlist: stream + "index.m3u8", light: stream + "light.mp4"};
+  }
+  function showPhoto(entry) {
+    const thumbnail = document.querySelector(`[data-media="${entry.id}"] img`);
+    image.alt = entry.title;
+    image.src = thumbnail?.currentSrc || mediaRoot + entry.thumb;
+    const pending = new Image();
+    loadingPhoto = pending;
+    pending.src = mediaRoot + entry.path;
+    pending.decode().then(() => {
+      if (loadingPhoto === pending) {
+        image.src = pending.src;
+        loadingPhoto = undefined;
+        $("viewer-error").hidden = true;
+      }
+    }).catch(() => {
+      if (loadingPhoto === pending) loadingPhoto = undefined;
+    });
   }
   function moveBy(step) {
     if (active.length < 2) return;
@@ -160,47 +235,49 @@
       (entry.id === "v025" ? " · تاريخ ظاهر على المقطع" : " · تاريخ تقريبي");
     $("viewer-count").textContent = hasButtons ? digit(current + 1) + " من " + digit(active.length) : "";
     $("viewer-error").hidden = true;
+    $("viewer-retry").hidden = true;
+    cancelPhotoLoad();
+    previewTime = null;
     $("player-controls").hidden = !isVideo;
     $("film-chapters").hidden = !isFilm;
+    quality.hidden = !isFilm;
+    original.hidden = isVideo;
     video.hidden = !isVideo;
     image.hidden = isVideo;
     seek.value = 0;
     seek.disabled = isVideo;
     if (isVideo) {
       image.removeAttribute("src");
-      const portrait = isFilm && portraitFilm.matches;
-      video.poster = mediaRoot + (portrait ? "film-poster-small.webp" : entry.thumb);
-      video.src = mediaRoot + (portrait ? "film-mobile.mp4" : entry.path);
+      original.removeAttribute("href");
+      portrait = isFilm && portraitFilm.matches;
+      const cover = isFilm && document.querySelector("#film .film-frame img");
+      const cached = cover?.complete && cover.naturalWidth ? cover.currentSrc : null;
+      video.poster = cached || (isFilm && document.querySelector(".hero-photo img").currentSrc) || mediaRoot + entry.thumb;
+      player.start(sourceFor(entry), {play: autoplay});
       $("player-time").textContent = "٠:٠٠ / " + timeLabel(entry.duration);
-      if (autoplay) video.play().catch(() => {});
     } else {
-      clearVideo();
-      image.alt = entry.title;
-      image.src = mediaRoot + entry.path;
-      if (hasButtons) {
-        const neighbour = active[(current+1) % active.length];
-        if (neighbour.duration === null) {
-          const preload = new Image();
-          preload.src = mediaRoot + neighbour.path;
-        }
-      }
+      player.close();
+      video.removeAttribute("poster");
+      original.href = mediaRoot + "originals/" + entry.id + ".jpg";
+      showPhoto(entry);
     }
     setPlaybackLabel();
   }
   function setPlaybackLabel() {
-    $("player-play").setAttribute("aria-label", video.paused ? "تشغيل" : "إيقاف مؤقت");
+    $("player-play").setAttribute("aria-label", player.wantsPlay() ? "إيقاف مؤقت" : "تشغيل");
     $("player-mute").setAttribute("aria-label", video.muted ? "إعادة الصوت" : "كتم الصوت");
     $("player-mute").firstElementChild.textContent = video.muted ? "صامت" : "صوت";
   }
   function updateTime() {
     if (Number.isFinite(video.duration)) {
       seek.max = String(video.duration);
-      seek.value = String(video.currentTime);
       seek.disabled = false;
-      seek.setAttribute("aria-valuetext", timeLabel(video.currentTime) + " من " + timeLabel(video.duration));
-      $("player-time").textContent = timeLabel(video.currentTime) + " / " + timeLabel(video.duration);
+      const time = previewTime ?? player.time();
+      if (previewTime === null) seek.value = String(time);
+      seek.setAttribute("aria-valuetext", timeLabel(time) + " من " + timeLabel(video.duration));
+      $("player-time").textContent = timeLabel(time) + " / " + timeLabel(video.duration);
       if (active[current] === film) {
-        const chapter = chapters.findLastIndex((button) => video.currentTime >= Number(button.dataset.chapter));
+        const chapter = chapters.findLastIndex((button) => time >= Number(button.dataset.chapter));
         chapters.forEach((button, index) => {
           if (index === chapter) button.setAttribute("aria-current", "true");
           else button.removeAttribute("aria-current");
@@ -209,13 +286,15 @@
     }
   }
   function togglePlay() {
-    if (video.paused) video.play().catch(() => {});
-    else video.pause();
+    player.toggle();
+    setPlaybackLabel();
   }
   $("viewer-close").addEventListener("click", () => dialog.close());
   dialog.addEventListener("close", () => {
     if (document.fullscreenElement === screen) document.exitFullscreen().catch(() => {});
-    clearVideo();
+    player.close();
+    video.removeAttribute("poster");
+    cancelPhotoLoad();
     image.removeAttribute("src");
     if (opener) opener.focus({preventScroll:true});
   });
@@ -232,23 +311,41 @@
   document.addEventListener("fullscreenchange", () => {
     $("player-fullscreen").setAttribute("aria-label", document.fullscreenElement === screen ? "إنهاء ملء الشاشة" : "ملء الشاشة");
   });
-  seek.addEventListener("input", () => { video.currentTime = Number(seek.value); });
+  seek.addEventListener("input", () => { previewTime = Number(seek.value); updateTime(); });
+  seek.addEventListener("change", () => {
+    player.seek(Number(seek.value));
+    previewTime = null;
+    updateTime();
+  });
+  seek.addEventListener("pointercancel", () => { previewTime = null; updateTime(); });
   chapters.forEach((button) => button.addEventListener("click", () => {
-    video.currentTime = Number(button.dataset.chapter);
-    if (video.paused) video.play().catch(() => {});
+    player.seek(Number(button.dataset.chapter));
+    player.setPlaying(true);
+    setPlaybackLabel();
+    updateTime();
   }));
+  quality.addEventListener("change", () => {
+    if (active[current] !== film) return;
+    player.start(sourceFor(film), {time: player.time(), play: player.wantsPlay()});
+    setPlaybackLabel();
+  });
+  $("viewer-retry").addEventListener("click", () => { player.retry(); setPlaybackLabel(); });
   for (const event of ["pause","play","ended","volumechange"]) video.addEventListener(event, setPlaybackLabel);
   for (const event of ["loadedmetadata","timeupdate"]) video.addEventListener(event, updateTime);
   function handleMediaError(event) {
-    if (dialog.open && event.currentTarget.getAttribute("src")) $("viewer-error").hidden = false;
+    if (dialog.open && event.currentTarget.getAttribute("src")) {
+      $("viewer-error").textContent = "تعذّر تحميل هذه اللقطة.";
+      $("viewer-error").hidden = false;
+    }
   }
-  video.addEventListener("error", handleMediaError);
   image.addEventListener("error", handleMediaError);
   dialog.addEventListener("keydown", (event) => {
-    if (event.target === seek) return;
+    if (event.target === seek || event.target === quality) return;
     if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
       event.preventDefault();
-      moveBy(event.key === "ArrowLeft" ? 1 : -1);
+      if (active[current] === film && Number.isFinite(video.duration)) {
+        player.seek(Math.min(video.duration, Math.max(0, player.time() + (event.key === "ArrowRight" ? 10 : -10))));
+      } else moveBy(event.key === "ArrowLeft" ? 1 : -1);
     }
   });
   image.addEventListener("pointerdown", (event) => { if (event.pointerType === "touch") pressAt = event.clientX; });
@@ -312,4 +409,9 @@
     setDay(buttons[index].dataset.day);
   });
   resetGallery();
+  for (const link of document.querySelectorAll("[data-open-film]")) {
+    for (const event of ["pointerenter", "focus", "pointerdown"]) {
+      link.addEventListener(event, () => { if (quality.value === "auto") engine.warm(); }, {once:true, passive:true});
+    }
+  }
 })();
