@@ -11,6 +11,7 @@
   }));
   const byId = new Map(archive.map((entry) => [entry.id, entry]));
   const film = {id: "film", title: "فيلم الرحلة", thumb: "film-poster.webp", path: "film.mp4", duration: 186};
+  const portraitFilm = matchMedia("(max-width: 700px) and (orientation: portrait)");
   const dayDetails = {
     "05": ["بداية السفر", "أول صورة في الأرشيف من ممرّ السفر، وتليها صور الوصول إلى باكو في الدفعة التالية.", ["p001"]],
     "06": ["صباح ممطر في باكو", "من صالة الوصول إلى كورنيش قزوين ونافورة البجع، ثم أضواء السوق في ساحة النوافير.", ["p003","p021"]],
@@ -43,9 +44,9 @@
     return (padMinutes && minute < 10 ? "٠" : "") + digit(minute) + ":" +
       (second < 10 ? "٠" : "") + digit(second);
   }
-  function entryThumb(entry) {
+  function entryThumb(entry, fullSize) {
     const img = mediaEl("img");
-    img.src = mediaRoot + entry.thumb;
+    img.src = mediaRoot + (fullSize && entry.duration === null ? entry.path : entry.thumb);
     img.alt = entry.title;
     img.width = entry.width;
     img.height = entry.height;
@@ -60,7 +61,7 @@
     button.dataset.media = entry.id;
     if (isClip) button.dataset.video = "";
     button.setAttribute("aria-label", (isClip ? "شغّل مقطع " : "افتح صورة ") + entry.title);
-    button.append(entryThumb(entry));
+    button.append(entryThumb(entry, isDay));
     if (isClip && !isDay) {
       const pill = mediaEl("span", "tile-time");
       pill.setAttribute("aria-hidden", "true");
@@ -151,7 +152,6 @@
     const isVideo = entry.duration !== null;
     const hasButtons = active.length > 1;
     stage.classList.toggle("is-film", !hasButtons);
-    stage.classList.toggle("is-clip", isVideo && hasButtons);
     previous.hidden = !hasButtons;
     next.hidden = !hasButtons;
     $("viewer-title").textContent = entry.title;
@@ -168,8 +168,9 @@
     seek.disabled = isVideo;
     if (isVideo) {
       image.removeAttribute("src");
-      video.poster = mediaRoot + entry.thumb;
-      video.src = mediaRoot + entry.path;
+      const portrait = isFilm && portraitFilm.matches;
+      video.poster = mediaRoot + (portrait ? "film-poster-small.webp" : entry.thumb);
+      video.src = mediaRoot + (portrait ? "film-mobile.mp4" : entry.path);
       $("player-time").textContent = "٠:٠٠ / " + timeLabel(entry.duration);
       if (autoplay) video.play().catch(() => {});
     } else {
