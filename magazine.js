@@ -11,8 +11,7 @@
   }));
   const archive = readArchive(window.tripMedia || []);
   const byId = new Map(archive.map((entry) => [entry.id, entry]));
-  const film = {id: "film", title: "فيلم الرحلة", thumb: "film-poster.webp", path: "film.mp4", duration: 186};
-  const portraitFilm = matchMedia("(max-width: 700px) and (orientation: portrait)");
+  const film = {id: "film", title: "فيلم الرحلة", thumb: "reel/poster.webp", path: "reel/azerbaijan.mp4", duration: 70};
   const dayDetails = {
     "05": ["بداية السفر", "أول صورة في الأرشيف من ممرّ السفر، وتليها صور الوصول إلى باكو في الدفعة التالية.", ["p001"]],
     "06": ["صباح ممطر في باكو", "من صالة الوصول إلى كورنيش قزوين ونافورة البجع، ثم أضواء السوق في ساحة النوافير.", ["p003","p021"]],
@@ -177,7 +176,6 @@
   let pressAt = null;
   let previewTime = null;
   let loadingPhoto;
-  let portrait = false;
 
   function open(items, start, control, autoplay) {
     active = items;
@@ -193,8 +191,8 @@
   }
   function sourceFor(entry) {
     if (entry !== film) return {file: mediaRoot + entry.path};
-    const file = mediaRoot + (portrait ? "film-mobile.mp4" : film.path);
-    const stream = mediaRoot + "stream/" + (portrait ? "tall/" : "wide/");
+    const file = mediaRoot + film.path;
+    const stream = mediaRoot + "reel/";
     if (quality.value === "light") return {file: stream + "light.mp4"};
     if (quality.value === "original") return {file};
     return {file, playlist: stream + "index.m3u8", light: stream + "light.mp4"};
@@ -227,6 +225,7 @@
     const isVideo = entry.duration !== null;
     const hasButtons = active.length > 1;
     stage.classList.toggle("is-film", !hasButtons);
+    dialog.classList.toggle("viewer--reel", isFilm);
     previous.hidden = !hasButtons;
     next.hidden = !hasButtons;
     $("viewer-title").textContent = entry.title;
@@ -249,10 +248,7 @@
     if (isVideo) {
       image.removeAttribute("src");
       original.removeAttribute("href");
-      portrait = isFilm && portraitFilm.matches;
-      const cover = isFilm && document.querySelector("#film .film-frame img");
-      const cached = cover?.complete && cover.naturalWidth ? cover.currentSrc : null;
-      video.poster = cached || (isFilm && document.querySelector(".hero-photo img").currentSrc) || mediaRoot + entry.thumb;
+      video.poster = mediaRoot + entry.thumb;
       player.start(sourceFor(entry), {play: autoplay});
       $("player-time").textContent = "٠:٠٠ / " + timeLabel(entry.duration);
     } else {
@@ -291,6 +287,7 @@
   }
   $("viewer-close").addEventListener("click", () => dialog.close());
   dialog.addEventListener("close", () => {
+    if (dialog.open) return;
     if (document.fullscreenElement === screen) document.exitFullscreen().catch(() => {});
     player.close();
     video.removeAttribute("poster");
@@ -301,6 +298,9 @@
   previous.addEventListener("click", () => moveBy(-1));
   next.addEventListener("click", () => moveBy(1));
   $("player-play").addEventListener("click", togglePlay);
+  video.addEventListener("click", () => {
+    if (active[current] === film) togglePlay();
+  });
   $("player-mute").addEventListener("click", () => { video.muted = !video.muted; });
   $("player-fullscreen").addEventListener("click", async () => {
     if (document.fullscreenElement === screen) await document.exitFullscreen().catch(() => {});

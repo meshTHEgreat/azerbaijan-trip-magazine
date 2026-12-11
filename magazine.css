@@ -77,9 +77,10 @@ main>section:not(.hero){padding-block:clamp(53px,8.5vh,118px);min-block-size:100
 .section-head{display:flex;align-items:baseline;justify-content:space-between;gap:15px 34px;margin-block-end:25px}
 .section-head p{color:var(--muted)}
 .film-section{background:var(--surface)}
-.film-frame{inline-size:100%;aspect-ratio:16/8.7;max-block-size:calc(100svh - 290px);background:#302923;position:relative;isolation:isolate;overflow:hidden}
+.film-section>.wrap{inline-size:min(calc(100% - 36px),clamp(270px,45svh,440px))}
+.film-section .section-head h2{font-size:clamp(2.9rem,5vw,4.4rem)}
+.film-frame{inline-size:100%;aspect-ratio:9/16;background:#302923;position:relative;isolation:isolate;overflow:hidden}
 .film-frame img{inline-size:100%;block-size:100%;object-fit:cover;object-position:50% 48%}
-.film-frame picture{display:block;inline-size:100%;block-size:100%}
 .film-play{position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);z-index:2;display:grid;place-items:center;width:clamp(62px,8vw,110px);aspect-ratio:1;border-radius:50%;color:var(--ink);background:#fffaf2;border:1px solid #fffaf2;box-shadow:0 4px 20px #21170e3b;transition:background .18s,scale .22s var(--ease)}
 .film-play:hover{scale:1.06;background:white}
 .film-play:focus-visible{outline-offset:5px;box-shadow:0 0 0 10px #fffaf2}
@@ -170,6 +171,22 @@ main>section:not(.hero){padding-block:clamp(53px,8.5vh,118px);min-block-size:100
 .film-chapters button[aria-current=true]{color:#fffaf2;text-decoration:underline;text-underline-offset:5px;text-decoration-color:#e2b990}
 #player-play[aria-label="إيقاف مؤقت"] .play-icon{inline-size:12px;block-size:13px;border-block:0;border-inline:4px solid currentColor}
 .viewer-layout:fullscreen{background:#161514;max-inline-size:none}
+.viewer--reel,.viewer--reel::backdrop{background:#08090b}
+.viewer--reel .viewer-layout{position:relative;isolation:isolate;display:block;inline-size:min(100%,56.25dvh);block-size:100dvh;min-block-size:0;padding:0}
+.viewer--reel .viewer-stage{position:absolute;inset:0}
+.viewer--reel .viewer-visual video{background:#08090b;cursor:pointer}
+.viewer--reel .viewer-top,.viewer--reel .viewer-bottom{position:absolute;z-index:3;inset-inline:0;padding-inline:12px}
+.viewer--reel .viewer-top{inset-block-start:0;padding-block:8px 30px;background:linear-gradient(#08090bd4,#08090b00)}
+.viewer--reel .viewer-top h2{font-size:1.25rem;text-shadow:0 1px 6px #000}
+.viewer--reel .viewer-top p,.viewer--reel .viewer-count{display:none}
+.viewer--reel .viewer-bottom{inset-block-end:0;gap:0;padding-block:28px 8px;background:linear-gradient(#08090b00,#08090bd9 50%,#08090bf2)}
+.viewer--reel .viewer-icon,.viewer--reel .film-quality{border-color:#ffffff40;background:#101217ab;border-radius:5px}
+.viewer--reel .viewer-icon:hover{background:#24272f}
+.viewer--reel .film-chapters{inline-size:100%;flex-wrap:nowrap;gap:0;justify-content:space-between}
+.viewer--reel .film-chapters button{padding-inline:3px;font-size:clamp(.7rem,2.9vw,.85rem);color:#e7e6e7;min-block-size:40px}
+.viewer--reel .film-chapters button[aria-current=true]{color:#fff}
+.viewer--reel .viewer-loading{inset-block-end:125px}
+.viewer--reel .viewer-layout:fullscreen{inline-size:min(100%,56.25dvh);background:#08090b}
 
 @media(max-width:930px){
   .section-head{align-items:start}
@@ -192,8 +209,7 @@ main>section:not(.hero){padding-block:clamp(53px,8.5vh,118px);min-block-size:100
   .section-head{display:grid;gap:4px;margin-block-end:17px}
   .section-head h2{font-size:clamp(3.1rem,11vw,4.6rem)}
   .section-head p{font-size:.87rem}
-  .film-frame{aspect-ratio:1;max-block-size:none}
-  .film-section>.wrap{min-block-size:calc(100svh - 160px);display:flex;flex-direction:column;justify-content:center}
+  .film-section>.wrap{inline-size:min(calc(100% - 30px),392px)}
   .film-time{inset-inline-end:10px;inset-block-end:10px}
   .place-spread{grid-template-columns:1fr;gap:13px}
   .place-card{aspect-ratio:1.35}
@@ -219,6 +235,10 @@ main>section:not(.hero){padding-block:clamp(53px,8.5vh,118px);min-block-size:100
   .viewer-icon{min-inline-size:44px;min-block-size:44px;padding-inline:6px}
   .film-quality{min-block-size:44px;max-inline-size:110px;padding-inline:5px;font-size:.75rem}
   .footer-row{min-block-size:79px}
+}
+@media(max-width:700px) and (orientation:portrait){
+  .viewer--reel .viewer-layout,.viewer--reel .viewer-layout:fullscreen{inline-size:100%;block-size:min(100dvh,200vw);inset-block-start:50%;translate:0 -50%}
+  .viewer--reel .viewer-visual video{object-fit:cover}
 }
 @media(max-width:360px){
   .hero-title h1{font-size:4.25rem}
