@@ -23,7 +23,6 @@
   --ease:cubic-bezier(.22,1,.36,1);
 }
 *,*::before,*::after{box-sizing:border-box}
-html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 var(--font-text)}
 body:has(dialog[open]){overflow:hidden}
 h1,h2,h3,p,figure{margin:0}
