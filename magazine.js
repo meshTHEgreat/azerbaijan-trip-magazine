@@ -11,7 +11,7 @@
   }));
   const archive = readArchive(window.tripMedia || []);
   const byId = new Map(archive.map((entry) => [entry.id, entry]));
-  const film = {id: "film", title: "فيلم الرحلة", thumb: "reel/poster.webp", path: "reel/azerbaijan.mp4", duration: 70};
+  const film = {id: "film", title: "فيلم الرحلة", thumb: "memories/poster.webp", duration: 261.467};
   const dayDetails = {
     "05": ["بداية السفر", "أول صورة في الأرشيف من ممرّ السفر، وتليها صور الوصول إلى باكو في الدفعة التالية.", ["p001"]],
     "06": ["صباح ممطر في باكو", "من صالة الوصول إلى كورنيش قزوين ونافورة البجع، ثم أضواء السوق في ساحة النوافير.", ["p003","p021"]],
@@ -165,7 +165,7 @@
     if (error) $("viewer-error").textContent = message;
     setPlaybackLabel();
   });
-  quality.value = engine.http ? (navigator.connection?.saveData ? "light" : "auto") : "original";
+  quality.value = engine.http && !navigator.connection?.saveData ? "auto" : "light";
   quality.options[0].hidden = !engine.http;
   const previous = $("viewer-prev");
   const next = $("viewer-next");
@@ -176,13 +176,14 @@
   let pressAt = null;
   let previewTime = null;
   let loadingPhoto;
+  let filmPosition = 0;
 
   function open(items, start, control, autoplay) {
     active = items;
     current = start;
     opener = control;
     if (!dialog.open) dialog.showModal();
-    drawViewer(autoplay);
+    drawViewer(autoplay, items[start] === film ? filmPosition : 0);
   }
   function cancelPhotoLoad() {
     const pending = loadingPhoto;
@@ -191,8 +192,8 @@
   }
   function sourceFor(entry) {
     if (entry !== film) return {file: mediaRoot + entry.path};
-    const file = mediaRoot + film.path;
-    const stream = mediaRoot + "reel/";
+    const file = $("film-download").href;
+    const stream = mediaRoot + "memories/";
     if (quality.value === "light") return {file: stream + "light.mp4"};
     if (quality.value === "original") return {file};
     return {file, playlist: stream + "index.m3u8", light: stream + "light.mp4"};
@@ -219,7 +220,7 @@
     current = (current + step + active.length) % active.length;
     drawViewer(false);
   }
-  function drawViewer(autoplay) {
+  function drawViewer(autoplay, time = 0) {
     const entry = active[current];
     const isFilm = entry === film;
     const isVideo = entry.duration !== null;
@@ -249,8 +250,8 @@
       image.removeAttribute("src");
       original.removeAttribute("href");
       video.poster = mediaRoot + entry.thumb;
-      player.start(sourceFor(entry), {play: autoplay});
-      $("player-time").textContent = "٠:٠٠ / " + timeLabel(entry.duration);
+      player.start(sourceFor(entry), {time, play: autoplay});
+      $("player-time").textContent = timeLabel(time) + " / " + timeLabel(entry.duration);
     } else {
       player.close();
       video.removeAttribute("poster");
@@ -288,6 +289,7 @@
   $("viewer-close").addEventListener("click", () => dialog.close());
   dialog.addEventListener("close", () => {
     if (dialog.open) return;
+    if (active[current] === film) filmPosition = video.ended ? 0 : player.time();
     if (document.fullscreenElement === screen) document.exitFullscreen().catch(() => {});
     player.close();
     video.removeAttribute("poster");

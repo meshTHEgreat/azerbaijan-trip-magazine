@@ -87,6 +87,7 @@ main>section:not(.hero){padding-block:clamp(53px,8.5vh,118px);min-block-size:100
 .film-play:active{scale:.96}
 .film-play .play-icon{margin-inline-end:-4px;border-left-width:19px;border-block-width:12px}
 .film-time{position:absolute;z-index:2;inset-inline-end:18px;inset-block-end:18px;padding:4px 11px;background:#2a2622;color:#fffaf2;font-size:.87rem;direction:ltr}
+.film-download{display:inline-flex;align-items:center;gap:9px;min-block-size:44px;margin-block-start:10px}
 .place-spread{display:grid;grid-template-columns:1.14fr 1fr 1fr;gap:clamp(10px,1.3vw,19px)}
 .place-card{position:relative;display:block;overflow:hidden;aspect-ratio:4/5;isolation:isolate;background:var(--surface)}
 .place-card img{inline-size:100%;block-size:100%;object-fit:cover;transition:scale .5s var(--ease)}
@@ -172,7 +173,7 @@ main>section:not(.hero){padding-block:clamp(53px,8.5vh,118px);min-block-size:100
 #player-play[aria-label="إيقاف مؤقت"] .play-icon{inline-size:12px;block-size:13px;border-block:0;border-inline:4px solid currentColor}
 .viewer-layout:fullscreen{background:#161514;max-inline-size:none}
 .viewer--reel,.viewer--reel::backdrop{background:#08090b}
-.viewer--reel .viewer-layout{position:relative;isolation:isolate;display:block;inline-size:min(100%,56.25dvh);block-size:100dvh;min-block-size:0;padding:0}
+.viewer--reel .viewer-layout{position:relative;isolation:isolate;display:block;inline-size:min(100%,max(244px,56.25dvh));block-size:100dvh;min-block-size:0;padding:0}
 .viewer--reel .viewer-stage{position:absolute;inset:0}
 .viewer--reel .viewer-visual video{background:#08090b;cursor:pointer}
 .viewer--reel .viewer-top,.viewer--reel .viewer-bottom{position:absolute;z-index:3;inset-inline:0;padding-inline:12px}
@@ -183,7 +184,7 @@ main>section:not(.hero){padding-block:clamp(53px,8.5vh,118px);min-block-size:100
 .viewer--reel .viewer-icon,.viewer--reel .film-quality{border-color:#ffffff40;background:#101217ab;border-radius:5px}
 .viewer--reel .viewer-icon:hover{background:#24272f}
 .viewer--reel .film-chapters{inline-size:100%;flex-wrap:nowrap;gap:0;justify-content:space-between}
-.viewer--reel .film-chapters button{padding-inline:3px;font-size:clamp(.7rem,2.9vw,.85rem);color:#e7e6e7;min-block-size:40px}
+.viewer--reel .film-chapters button{flex:1;min-inline-size:44px;min-block-size:44px;padding-inline:3px;font-size:clamp(.7rem,2.9vw,.85rem);color:#e7e6e7}
 .viewer--reel .film-chapters button[aria-current=true]{color:#fff}
 .viewer--reel .viewer-loading{inset-block-end:125px}
 .viewer--reel .viewer-layout:fullscreen{inline-size:100%;background:#08090b}
