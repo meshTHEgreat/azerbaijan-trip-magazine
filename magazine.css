@@ -186,7 +186,8 @@ main>section:not(.hero){padding-block:clamp(53px,8.5vh,118px);min-block-size:100
 .viewer--reel .film-chapters button{padding-inline:3px;font-size:clamp(.7rem,2.9vw,.85rem);color:#e7e6e7;min-block-size:40px}
 .viewer--reel .film-chapters button[aria-current=true]{color:#fff}
 .viewer--reel .viewer-loading{inset-block-end:125px}
-.viewer--reel .viewer-layout:fullscreen{inline-size:min(100%,56.25dvh);background:#08090b}
+.viewer--reel .viewer-layout:fullscreen{inline-size:100%;background:#08090b}
+.viewer--reel .viewer-layout:fullscreen :is(.viewer-top,.viewer-bottom){max-inline-size:max(56.25dvh,360px);margin-inline:auto}
 
 @media(max-width:930px){
   .section-head{align-items:start}
@@ -237,8 +238,9 @@ main>section:not(.hero){padding-block:clamp(53px,8.5vh,118px);min-block-size:100
   .footer-row{min-block-size:79px}
 }
 @media(max-width:700px) and (orientation:portrait){
-  .viewer--reel .viewer-layout,.viewer--reel .viewer-layout:fullscreen{inline-size:100%;block-size:min(100dvh,200vw);inset-block-start:50%;translate:0 -50%}
+  .viewer--reel .viewer-layout:not(:fullscreen){inline-size:100%;block-size:min(100dvh,200vw);inset-block-start:50%;translate:0 -50%}
   .viewer--reel .viewer-visual video{object-fit:cover}
+  .viewer--reel .viewer-layout:fullscreen .viewer-visual video{object-fit:contain}
 }
 @media(max-width:360px){
   .hero-title h1{font-size:4.25rem}
