@@ -156,7 +156,8 @@
     next.hidden = !hasButtons;
     $("viewer-title").textContent = entry.title;
     $("viewer-details").textContent = isFilm ? "أذربيجان · ديسمبر ٢٠٢٦" :
-      where[entry.place] + " · " + dateFormat.format(new Date(entry.date + "T00:00:00Z")) + " · تاريخ تقريبي";
+      where[entry.place] + " · " + dateFormat.format(new Date(entry.date + "T00:00:00Z")) +
+      (entry.id === "v025" ? " · تاريخ ظاهر على المقطع" : " · تاريخ تقريبي");
     $("viewer-count").textContent = hasButtons ? digit(current + 1) + " من " + digit(active.length) : "";
     $("viewer-error").hidden = true;
     $("player-controls").hidden = !isVideo;
