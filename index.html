@@ -16,12 +16,12 @@
   <link rel="icon" href="assets/mark.png" type="image/png">
   <link rel="preload" href="assets/fonts/naskh.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/plex-400.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="magazine.css?v=memories">
+  <link rel="stylesheet" href="magazine.css?v=sawwart">
   <link rel="stylesheet" href="assets/motion/motion.css">
   <script>document.documentElement.classList.add('m-enter','mo-js');setTimeout(()=>document.documentElement.classList.add('m-enter-done','mo-safe'),2200)</script>
   <script src="album-featured.js" defer></script>
   <script src="playback.js" defer></script>
-  <script src="magazine.js?v=memories" defer></script>
+  <script src="magazine.js?v=sawwart" defer></script>
   <script type="module" src="assets/motion/motion.js"></script>
   <script type="module" src="assets/moments/moments.js"></script>
 </head>
@@ -61,14 +61,14 @@
     <section class="film-section" id="film" aria-labelledby="film-title">
       <div class="wrap">
         <div class="section-head">
-          <h2 id="film-title">من باكو إلى الثلج</h2>
+          <h2 id="film-title">فيلم الرحلة</h2>
         </div>
         <div class="photo-frame film-frame">
-          <img src="assets/media/memories/poster.webp" alt="اثنان من الأصحاب على مصعد التزلّج في شاهداغ" width="576" height="1024" loading="lazy" decoding="async">
-          <a class="film-play" href="assets/media/memories/light.mp4" data-open-film aria-label="شغّل فيلم الرحلة"><span class="play-icon" aria-hidden="true"></span></a>
-          <span class="film-time" aria-hidden="true">٤:٢١</span>
+          <img src="assets/media/sawwart/poster.webp" alt="صوّرت؟ فوق جبال شاهداغ" width="720" height="1280" loading="lazy" decoding="async">
+          <a class="film-play" href="assets/media/sawwart/light.mp4" data-open-film aria-label="شغّل فيلم الرحلة"><span class="play-icon" aria-hidden="true"></span></a>
+          <span class="film-time" aria-hidden="true">١٠:٢٨</span>
         </div>
-        <a class="text-link film-download" id="film-download" href="https://github.com/meshTHEgreat/azerbaijan-trip-magazine/releases/download/memories-2026/azerbaijan-memories.mp4">تنزيل الفيلم بالجودة الأصلية <span aria-hidden="true">↓</span></a>
+        <a class="text-link film-download" id="film-download" href="https://github.com/meshTHEgreat/azerbaijan-trip-magazine/releases/download/sawwart-2026/sawwart.mp4">تنزيل الفيلم بالجودة الأصلية <span aria-hidden="true">↓</span></a>
       </div>
     </section>
 
@@ -181,6 +181,11 @@
         </div>
         <div class="viewer-actions">
           <a id="viewer-original" class="viewer-icon viewer-original" target="_blank" rel="noopener" aria-label="افتح الصورة الأصلية للتكبير" hidden>أصل الصورة</a>
+          <a id="viewer-download" class="viewer-icon" aria-label="تنزيل الفيلم بالجودة الأصلية" title="تنزيل الفيلم بالجودة الأصلية" hidden>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/>
+            </svg>
+          </a>
           <select id="film-quality" class="film-quality" aria-label="جودة الفيلم" hidden>
             <option value="auto">جودة تلقائية</option>
             <option value="light">جودة موفّرة</option>
@@ -210,10 +215,12 @@
         </div>
         <nav class="film-chapters" id="film-chapters" aria-label="فصول الفيلم" hidden>
           <button type="button" data-chapter="0" aria-current="true">البداية</button>
-          <button type="button" data-chapter="10.5">باكو</button>
-          <button type="button" data-chapter="61.6">شاهداغ</button>
-          <button type="button" data-chapter="178.533">لازا</button>
-          <button type="button" data-chapter="221.4">العودة</button>
+          <button type="button" data-chapter="32.9">باكو</button>
+          <button type="button" data-chapter="114.067">الثلج</button>
+          <button type="button" data-chapter="213.467">البيت</button>
+          <button type="button" data-chapter="267.2">شاهداغ</button>
+          <button type="button" data-chapter="440.6">لازا</button>
+          <button type="button" data-chapter="530.6">العودة</button>
         </nav>
         <p class="viewer-count" id="viewer-count"></p>
       </footer>

@@ -11,7 +11,7 @@
   }));
   const archive = readArchive(window.tripMedia || []);
   const byId = new Map(archive.map((entry) => [entry.id, entry]));
-  const film = {id: "film", title: "فيلم الرحلة", thumb: "memories/poster.webp", duration: 261.467};
+  const film = {id: "film", title: "صوّرت؟", thumb: "sawwart/poster.webp", duration: 628.4};
   const dayDetails = {
     "05": ["بداية السفر", "أول صورة في الأرشيف من ممرّ السفر، وتليها صور الوصول إلى باكو في الدفعة التالية.", ["p001"]],
     "06": ["صباح ممطر في باكو", "من صالة الوصول إلى كورنيش قزوين ونافورة البجع، ثم أضواء السوق في ساحة النوافير.", ["p003","p021"]],
@@ -193,7 +193,7 @@
   function sourceFor(entry) {
     if (entry !== film) return {file: mediaRoot + entry.path};
     const file = $("film-download").href;
-    const stream = mediaRoot + "memories/";
+    const stream = mediaRoot + "sawwart/";
     if (quality.value === "light") return {file: stream + "light.mp4"};
     if (quality.value === "original") return {file};
     return {file, playlist: stream + "index.m3u8", light: stream + "light.mp4"};
@@ -227,6 +227,7 @@
     const hasButtons = active.length > 1;
     stage.classList.toggle("is-film", !hasButtons);
     dialog.classList.toggle("viewer--reel", isFilm);
+    revealControls();
     previous.hidden = !hasButtons;
     next.hidden = !hasButtons;
     $("viewer-title").textContent = entry.title;
@@ -241,6 +242,8 @@
     $("player-controls").hidden = !isVideo;
     $("film-chapters").hidden = !isFilm;
     quality.hidden = !isFilm;
+    $("viewer-download").hidden = !isFilm;
+    if (isFilm) $("viewer-download").href = $("film-download").href;
     original.hidden = isVideo;
     video.hidden = !isVideo;
     image.hidden = isVideo;
@@ -281,6 +284,25 @@
         });
       }
     }
+  }
+  let fadeTimer;
+  function revealControls() {
+    clearTimeout(fadeTimer);
+    dialog.classList.remove("viewer--quiet");
+    if (active[current] !== film || video.paused || video.ended) return;
+    fadeTimer = setTimeout(() => {
+      if (dialog.open && active[current] === film && !video.paused &&
+          !video.seeking && video.readyState >= 3 && previewTime === null &&
+          !dialog.querySelector(":active") && $("viewer-error").hidden) {
+        dialog.classList.add("viewer--quiet");
+      }
+    }, 3200);
+  }
+  for (const name of ["playing", "pause", "ended", "waiting", "error", "seeked"]) {
+    video.addEventListener(name, revealControls);
+  }
+  for (const name of ["pointermove", "pointerdown", "pointerup", "keydown", "focusin", "change"]) {
+    dialog.addEventListener(name, revealControls);
   }
   function togglePlay() {
     player.toggle();

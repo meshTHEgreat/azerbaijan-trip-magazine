@@ -2,3 +2,8 @@
 shots/
 assets/moments/picture-develops/demo.html
 .qa.html
+/assets/media/stream/
+/assets/media/memories/*/
+/assets/media/memories/index.m3u8
+/assets/media/reel/*/
+/assets/media/reel/index.m3u8

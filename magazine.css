@@ -81,7 +81,7 @@ main>section:not(.hero){padding-block:clamp(53px,8.5vh,118px);min-block-size:100
 .film-section .section-head h2{font-size:clamp(2.9rem,5vw,4.4rem)}
 .film-frame{inline-size:100%;aspect-ratio:9/16;background:#302923;position:relative;isolation:isolate;overflow:hidden}
 .film-frame img{inline-size:100%;block-size:100%;object-fit:cover;object-position:50% 48%}
-.film-play{position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);z-index:2;display:grid;place-items:center;width:clamp(62px,8vw,110px);aspect-ratio:1;border-radius:50%;color:var(--ink);background:#fffaf2;border:1px solid #fffaf2;box-shadow:0 4px 20px #21170e3b;transition:background .18s,scale .22s var(--ease)}
+.film-play{position:absolute;inset:65% auto auto 50%;transform:translate(-50%,-50%);z-index:2;display:grid;place-items:center;width:clamp(62px,8vw,110px);aspect-ratio:1;border-radius:50%;color:var(--ink);background:#fffaf2;border:1px solid #fffaf2;box-shadow:0 4px 20px #21170e3b;transition:background .18s,scale .22s var(--ease)}
 .film-play:hover{scale:1.06;background:white}
 .film-play:focus-visible{outline-offset:5px;box-shadow:0 0 0 10px #fffaf2}
 .film-play:active{scale:.96}
@@ -173,10 +173,12 @@ main>section:not(.hero){padding-block:clamp(53px,8.5vh,118px);min-block-size:100
 #player-play[aria-label="إيقاف مؤقت"] .play-icon{inline-size:12px;block-size:13px;border-block:0;border-inline:4px solid currentColor}
 .viewer-layout:fullscreen{background:#161514;max-inline-size:none}
 .viewer--reel,.viewer--reel::backdrop{background:#08090b}
-.viewer--reel .viewer-layout{position:relative;isolation:isolate;display:block;inline-size:min(100%,max(244px,56.25dvh));block-size:100dvh;min-block-size:0;padding:0}
+.viewer--reel .viewer-layout{position:relative;isolation:isolate;display:block;inline-size:min(100%,max(350px,56.25dvh));block-size:100dvh;min-block-size:0;padding:0}
 .viewer--reel .viewer-stage{position:absolute;inset:0}
 .viewer--reel .viewer-visual video{background:#08090b;cursor:pointer}
 .viewer--reel .viewer-top,.viewer--reel .viewer-bottom{position:absolute;z-index:3;inset-inline:0;padding-inline:12px}
+.viewer--reel :is(.viewer-top,.viewer-bottom){transition:opacity .22s ease}
+.viewer--reel.viewer--quiet :is(.viewer-top,.viewer-bottom){opacity:0;pointer-events:none}
 .viewer--reel .viewer-top{inset-block-start:0;padding-block:8px 30px;background:linear-gradient(#08090bd4,#08090b00)}
 .viewer--reel .viewer-top h2{font-size:1.25rem;text-shadow:0 1px 6px #000}
 .viewer--reel .viewer-top p,.viewer--reel .viewer-count{display:none}
@@ -184,7 +186,7 @@ main>section:not(.hero){padding-block:clamp(53px,8.5vh,118px);min-block-size:100
 .viewer--reel .viewer-icon,.viewer--reel .film-quality{border-color:#ffffff40;background:#101217ab;border-radius:5px}
 .viewer--reel .viewer-icon:hover{background:#24272f}
 .viewer--reel .film-chapters{inline-size:100%;flex-wrap:nowrap;gap:0;justify-content:space-between}
-.viewer--reel .film-chapters button{flex:1;min-inline-size:44px;min-block-size:44px;padding-inline:3px;font-size:clamp(.7rem,2.9vw,.85rem);color:#e7e6e7}
+.viewer--reel .film-chapters button{flex:1;min-inline-size:0;min-block-size:44px;padding-inline:1px;font-size:clamp(.68rem,3.1vw,.82rem);color:#e7e6e7}
 .viewer--reel .film-chapters button[aria-current=true]{color:#fff}
 .viewer--reel .viewer-loading{inset-block-end:125px}
 .viewer--reel .viewer-layout:fullscreen{inline-size:100%;background:#08090b}
@@ -239,9 +241,9 @@ main>section:not(.hero){padding-block:clamp(53px,8.5vh,118px);min-block-size:100
   .footer-row{min-block-size:79px}
 }
 @media(max-width:700px) and (orientation:portrait){
-  .viewer--reel .viewer-layout:not(:fullscreen){inline-size:100%;block-size:min(100dvh,200vw);inset-block-start:50%;translate:0 -50%}
-  .viewer--reel .viewer-visual video{object-fit:cover}
-  .viewer--reel .viewer-layout:fullscreen .viewer-visual video{object-fit:contain}
+  .viewer--reel .viewer-layout:not(:fullscreen){inline-size:100%}
+  .viewer--reel .viewer-top{padding-block-start:max(8px,env(safe-area-inset-top))}
+  .viewer--reel .viewer-bottom{padding-block-end:max(8px,env(safe-area-inset-bottom))}
 }
 @media(max-width:360px){
   .hero-title h1{font-size:4.25rem}
